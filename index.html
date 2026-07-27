@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matériel scolaire</title>
+<style>
+  :root{
+    --paper:#f7f4ec;
+    --ink:#2b2620;
+    --rule:#d8cfba;
+    --accent:#2f5d4f;
+    --accent-light:#e4ede8;
+    --done:#8a7c5e;
+    --card:#fffdf8;
+    --error:#a33d3d;
+  }
+  *{box-sizing:border-box;}
+  html,body{width:100%;max-width:100%;overflow-x:hidden;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: "Iowan Old Style","Georgia",serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust:100%;
+  }
+  header{
+    padding:clamp(16px,5vw,28px) clamp(14px,4vw,20px) clamp(12px,3vw,18px);
+    border-bottom:2px solid var(--ink);
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    z-index:5;
+  }
+  h1{
+    margin:0 0 4px;
+    font-size:clamp(1.15rem,5vw,1.5rem);
+    letter-spacing:0.5px;
+    word-wrap:break-word;
+  }
+  .sub{
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size:0.8rem;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--accent);
+  }
+  .progress-wrap{
+    margin-top:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .progress-bar{
+    flex:1;
+    height:8px;
+    background:var(--rule);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    width:0%;
+    transition:width .3s ease;
+  }
+  .progress-text{
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size:0.78rem;
+    white-space:nowrap;
+    color:var(--ink);
+    flex-shrink:0;
+  }
+  .kids-row{
+    margin-top:14px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+  .kid-chip{
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.82rem;
+    padding:7px 14px;
+    border-radius:20px;
+    border:1.5px solid var(--accent);
+    background:var(--card);
+    color:var(--accent);
+    cursor:pointer;
+  }
+  .kid-chip.active{
+    background:var(--accent);
+    color:var(--paper);
+    font-weight:700;
+  }
+  .kid-add{
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.82rem;
+    padding:7px 14px;
+    border-radius:20px;
+    border:1.5px dashed var(--done);
+    background:none;
+    color:var(--done);
+    cursor:pointer;
+  }
+  .tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:16px clamp(14px,4vw,20px) 0;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.82rem;
+  }
+  .tab{
+    padding:8px 14px;
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-bottom:none;
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+    color:var(--ink);
+    opacity:0.6;
+    flex-shrink:0;
+  }
+  .tab.active{
+    opacity:1;
+    font-weight:700;
+    background:var(--accent-light);
+    border-color:var(--accent);
+  }
+  main{
+    padding:0 clamp(14px,4vw,20px) 60px;
+    max-width:720px;
+    width:100%;
+    margin:0 auto;
+  }
+  .view{display:none;}
+  .view.active{display:block;}
+  section.category{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    margin-top:16px;
+    overflow:hidden;
+  }
+  .cat-header{
+    background:var(--accent);
+    color:var(--paper);
+    padding:10px 16px;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-weight:700;
+    font-size:0.82rem;
+    letter-spacing:0.6px;
+    text-transform:uppercase;
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 10px;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .cat-count{
+    font-weight:400;
+    opacity:0.85;
+    font-size:0.72rem;
+  }
+  ul.items{list-style:none;margin:0;padding:6px 0;}
+  li.item{border-bottom:1px solid var(--rule);}
+  li.item:last-child{border-bottom:none;}
+  label.item-label{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:11px 16px;
+    cursor:pointer;
+    font-size:0.98rem;
+    line-height:1.35;
+    width:100%;
+  }
+  .item-text{flex:1;min-width:0;word-wrap:break-word;overflow-wrap:break-word;}
+  input.check{
+    appearance:none;
+    -webkit-appearance:none;
+    width:20px;
+    height:20px;
+    min-width:20px;
+    border:2px solid var(--accent);
+    border-radius:5px;
+    margin-top:1px;
+    position:relative;
+    cursor:pointer;
+    background:var(--card);
+  }
+  input.check:checked{background:var(--accent);}
+  input.check:checked::after{
+    content:"";
+    position:absolute;
+    left:5px;
+    top:1px;
+    width:6px;
+    height:11px;
+    border:solid var(--paper);
+    border-width:0 2px 2px 0;
+    transform:rotate(45deg);
+  }
+  span.item-text.checked{text-decoration:line-through;color:var(--done);}
+  .none-note{padding:12px 16px;font-style:italic;color:var(--done);font-size:0.9rem;}
+  .reset-row{margin:26px 0 10px;text-align:center;}
+  button.reset{
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.78rem;
+    background:none;
+    border:1px solid var(--done);
+    color:var(--done);
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  button.reset:active{background:var(--accent-light);}
+  .loading{
+    padding:30px;
+    text-align:center;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    color:var(--done);
+    font-size:0.85rem;
+  }
+  .error-box{
+    margin:16px 0;
+    padding:14px 16px;
+    background:#fbeaea;
+    border:1px solid var(--error);
+    color:var(--error);
+    border-radius:8px;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.85rem;
+    line-height:1.5;
+  }
+  .info-btn{
+    flex-shrink:0;
+    width:19px;
+    height:19px;
+    border-radius:50%;
+    border:1.5px solid var(--accent);
+    background:var(--accent-light);
+    color:var(--accent);
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.72rem;
+    font-weight:700;
+    font-style:italic;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:1px;
+    padding:0;
+  }
+  .price-pop{
+    display:none;
+    margin:0 16px 10px 47px;
+    padding:9px 12px;
+    background:var(--accent-light);
+    border:1px solid var(--accent);
+    border-radius:8px;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.78rem;
+    line-height:1.5;
+  }
+  .price-pop.open{display:block;}
+  .price-pop .best{font-weight:700;color:var(--accent);}
+  .price-pop .range{color:var(--ink);}
+  .price-pop .caveat{display:block;margin-top:4px;color:var(--done);font-style:italic;font-size:0.72rem;}
+  .disclaimer{
+    margin:16px 0 0;
+    padding:12px 14px;
+    background:var(--accent-light);
+    border:1px solid var(--accent);
+    border-radius:8px;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.78rem;
+    line-height:1.5;
+    color:var(--ink);
+  }
+  .store-card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    margin-top:16px;
+    overflow:hidden;
+  }
+  .store-head{
+    background:var(--ink);
+    color:var(--paper);
+    padding:12px 16px;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:10px;
+  }
+  .store-tag{font-size:0.68rem;font-weight:400;text-transform:uppercase;letter-spacing:0.5px;opacity:0.85;}
+  .store-body{padding:12px 16px;font-size:0.92rem;line-height:1.5;}
+  .store-body ul{margin:6px 0 10px;padding-left:20px;}
+  .store-body p{margin:0 0 8px;}
+  .sync-note{
+    text-align:center;
+    font-family:"Helvetica Neue", Arial, sans-serif;
+    font-size:0.7rem;
+    color:var(--done);
+    margin-top:8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sub">2026-2027</div>
+  <h1>Matériel scolaire</h1>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 / 0</div>
+  </div>
+  <div class="kids-row" id="kidsRow"></div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-view="categories">Par catégorie</div>
+  <div class="tab" data-view="all">Tous (A–Z)</div>
+  <div class="tab" data-view="stores">Par magasin</div>
+</div>
+
+<main>
+  <div id="loading" class="loading">Chargement…</div>
+  <div id="errorBox" class="error-box" style="display:none;"></div>
+
+  <div class="view active" id="view-categories"></div>
+  <div class="view" id="view-all"></div>
+  <div class="view" id="view-stores"></div>
+
+  <div class="reset-row">
+    <button class="reset" id="resetBtn">Tout décocher (pour cet enfant)</button>
+  </div>
+  <div class="sync-note">Liste partagée — synchronisée automatiquement, peu importe qui l'utilise.</div>
+</main>
+
+<script>
+// ============================================================
+// Configuration Supabase
+// ============================================================
+const SUPABASE_URL = "https://lxrjelfcpspbbdhyfzxn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_cljA3txBJ47UciVEnSiS7g_ML_Y8auc";
+const REST = SUPABASE_URL + "/rest/v1/";
+
+async function sb(path, opts = {}){
+  const headers = Object.assign({
+    "apikey": SUPABASE_ANON_KEY,
+    "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+    "Content-Type": "application/json"
+  }, opts.headers || {});
+  const res = await fetch(REST + path, Object.assign({}, opts, { headers }));
+  if(!res.ok){
+    const text = await res.text().catch(()=> "");
+    throw new Error(`Supabase ${res.status}: ${text}`);
+  }
+  const ct = res.headers.get('content-type') || '';
+  if(ct.includes('application/json')){
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+  return null;
+}
+
+function keyFor(text){ return text.trim().toLowerCase(); }
+
+// ============================================================
+// Prix de référence (catalogue partagé — réutilisé si le même article
+// revient dans la liste de plusieurs enfants). Le contenu de chaque
+// liste (catégories/articles) est propre à chaque enfant et vit dans
+// materiel_scolaire_enfant_items — voir loadKidItems().
+// ============================================================
+const REFERENCE_PRICES = {
+  "1 sac d'école": { low: 20, high: 45, best: "Walmart", note: "Bon choix qualité-prix pour un usage secondaire; JanSport (plus durable) coûte plus cher, souvent chez Amazon." },
+  "1 cadenas pour le casier": { low: 8, high: 15, best: "Amazon / Walmart", note: "Cadenas à combinaison Master Lock, modèle de base." },
+  "1 étui à crayons (identifié et assez grand pour contenir la calculatrice)": { low: 5, high: 12, best: "Walmart", note: "" },
+  "4 crayons de plomb HB (1 boîte au complet)": { low: 2, high: 4, best: "Bureau en Gros / Walmart", note: "" },
+  "1 gomme à effacer": { low: 1, high: 2, best: "N'importe où", note: "Prix quasi identique partout." },
+  "1 ruban correcteur": { low: 3, high: 6, best: "Bureau en Gros", note: "" },
+  "1 règle de 15 cm": { low: 1, high: 2, best: "N'importe où", note: "" },
+  "5 surligneurs (rose, vert, orange, bleu et jaune)": { low: 4, high: 9, best: "Costco (format multi-paquet)", note: "Costco vend en plus grande quantité — avantageux si utile pour la fratrie." },
+  "1 stylo bleu": { low: 1, high: 2, best: "N'importe où", note: "" },
+  "1 stylo rouge": { low: 1, high: 2, best: "N'importe où", note: "" },
+  "1 portfolio avec pochettes": { low: 3, high: 7, best: "Walmart", note: "" },
+  "2 paquets de feuilles lignées": { low: 3, high: 5, best: "Costco (par paquet, format bulk)", note: "" },
+  "Pochette protectrice pour le Chromebook (suggestion)": { low: 15, high: 30, best: "Amazon", note: "Meilleur choix de tailles et modèles adaptés au Chromebook." },
+  "1 cahier Canada": { low: 1, high: 2, best: "N'importe où", note: "" },
+  "1 cartable ou Duo-Tang ou pochette accordéon": { low: 3, high: 8, best: "Walmart", note: "" },
+  "10 pochettes protectrices transparentes": { low: 4, high: 8, best: "Bureau en Gros / Costco (bulk)", note: "" },
+  "1 cartable 2 pouces": { low: 8, high: 15, best: "Walmart / Bureau en Gros", note: "" },
+  "3 cahiers Canada": { low: 3, high: 6, best: "Walmart", note: "" },
+  "3 ou 4 séparateurs": { low: 2, high: 4, best: "Bureau en Gros", note: "" },
+  "Calculatrice (touches SIN, COS, TAN, π, a b/c)": { low: 18, high: 35, best: "Costco / Amazon", note: "Casio fx-300MS ou fx-991 — prix très similaire entre Bureau en Gros, Walmart et Amazon; Costco parfois moins cher en lot scolaire." },
+  "Cartable 1 ½ pouces": { low: 7, high: 12, best: "Walmart", note: "" },
+  "1 cahier à reliure spiralée (feuilles à lignes) avec 3 trous d'au minimum 80 pages": { low: 4, high: 7, best: "Bureau en Gros", note: "" },
+  "2 pochettes protectrices transparentes": { low: 2, high: 3, best: "N'importe où", note: "" },
+  "Cartable 2 pouces": { low: 8, high: 15, best: "Walmart / Bureau en Gros", note: "" },
+  "1 marqueur permanent pointe ultra fine": { low: 2, high: 4, best: "Bureau en Gros", note: "" },
+  "12 crayons de couleur en bois": { low: 3, high: 6, best: "Walmart", note: "" },
+  "1 duo-tang avec pochettes avec ou sans attaches": { low: 1, high: 3, best: "N'importe où", note: "" },
+  "1 cartable (1 pouce) ou 1 pochette cartonnée": { low: 3, high: 6, best: "Walmart", note: "" },
+  "10 feuilles lignées": { low: 1, high: 2, best: "N'importe où", note: "" },
+  "1 cadenas pour le vestiaire": { low: 8, high: 15, best: "Amazon / Walmart", note: "Même type que le cadenas de casier — envisager d'en acheter deux identiques." },
+  "1 paire d'espadrilles": { low: 30, high: 70, best: "Walmart (variable)", note: "Très variable selon la marque; comparer en magasin." },
+  "1 paire de bas": { low: 5, high: 10, best: "Walmart / Costco (paquet)", note: "" },
+  "1 gilet à manches courtes de sport": { low: 10, high: 20, best: "Walmart", note: "" },
+  "1 paire de pantalon court ou long de sport": { low: 12, high: 25, best: "Walmart", note: "" },
+  "1 sac de sport": { low: 15, high: 25, best: "Walmart / Costco", note: "" },
+  "1 paire d'espadrilles (idéalement de volleyball)": { low: 45, high: 90, best: "Amazon (meilleur choix)", note: "Article spécialisé — Club Jouet et Costco en ont rarement en stock." },
+  "1 paire de genouillères de volleyball": { low: 15, high: 25, best: "Amazon", note: "" },
+  "1 ou 2 paires de cuissards noirs ou pantalons courts noirs": { low: 10, high: 20, best: "Amazon / Walmart", note: "" },
+  "Élastiques à cheveux pour ceux et celles aux cheveux longs": { low: 3, high: 6, best: "Walmart / Club Jouet", note: "" },
+  "1 cartable noir avec pochette pour partitions et travaux (1 pouce)": { low: 8, high: 12, best: "Bureau en Gros / Walmart", note: "" },
+  "1 feutre permanent noir, pointe très fine": { low: 2, high: 3, best: "Bureau en Gros", note: "" },
+  "1 feutre permanent noir, régulier": { low: 2, high: 3, best: "Bureau en Gros", note: "" },
+  "1 paire de ciseaux": { low: 3, high: 6, best: "Walmart", note: "" },
+  "1 boite de 60 crayons de couleur en bois": { low: 10, high: 16, best: "Costco (souvent le meilleur prix au crayon)", note: "Format Crayola 60 — Costco vend souvent en gros format à bon prix." },
+  "1 gros bâton de colle": { low: 3, high: 5, best: "Walmart / Costco (paquet)", note: "" },
+  "1 legging, 1 cuissard ou 1 jogging": { low: 12, high: 25, best: "Walmart", note: "" },
+  "1 haut confortable, près du corps pour la danse": { low: 12, high: 20, best: "Walmart", note: "" },
+  "1 porte-mine": { low: 2, high: 5, best: "Bureau en Gros", note: "" },
+  "1 duo-tang jaune (Service action)": { low: 1, high: 3, best: "N'importe où", note: "" },
+  "2 cahiers de type Canada (espagnol)": { low: 2, high: 4, best: "Walmart", note: "" },
+  "1 classeur en plastique à 7 sections (pochette accordéon)": { low: 6, high: 12, best: "Bureau en Gros", note: "" },
+  "Feuilles lignées (espagnol)": { low: 1, high: 2, best: "N'importe où", note: "" },
+  "1 cartable (espagnol)": { low: 5, high: 10, best: "Walmart", note: "" }
+};
+
+const STORES = [
+  { name: "Bureau en Gros", tag: "Papeterie & classement",
+    blurb: "Le meilleur choix pour les cartables, séparateurs, feutres permanents, ruban correcteur et le classeur à sections — la sélection de papeterie de qualité y est la plus complète.",
+    strong: ["Cartables et duo-tangs","Séparateurs","Feutres permanents","Ruban correcteur","Cahier spiralé à trous","Classeur à 7 sections","Porte-mine"] },
+  { name: "Walmart", tag: "Bon rapport qualité-prix général",
+    blurb: "Généralement l'endroit le plus économique pour l'essentiel de la liste de base : sac d'école, étuis, cahiers Canada, crayons et vêtements de sport.",
+    strong: ["Sac d'école","Étui à crayons","Cahiers Canada","Crayons de couleur","Ciseaux","Vêtements et sac de sport","Cartables 1½–2 pouces"] },
+  { name: "Costco", tag: "Formats multi-paquets",
+    blurb: "Avantageux pour les articles consommables achetés en grande quantité (utile si plusieurs enfants) — surligneurs, feuilles lignées, colle, boîte de 60 crayons de couleur, calculatrices en lot scolaire.",
+    strong: ["Surligneurs (multi-paquet)","Feuilles lignées en gros format","Bâtons de colle (paquet)","Boîte de 60 crayons de couleur","Calculatrice (si disponible en lot rentrée)"] },
+  { name: "Club Jouet", tag: "Service de liste scolaire",
+    blurb: "Magasin local (Québec) avec service gratuit de préparation de liste scolaire — pratique pour éviter les magasins bondés, mais rarement le prix le plus bas à l'unité.",
+    strong: ["Cahiers et duo-tangs courants","Crayons et gommes à effacer","Élastiques à cheveux","Service de préparation de liste"] },
+  { name: "Amazon", tag: "Articles spécialisés",
+    blurb: "Le meilleur choix pour les articles spécialisés ou moins courants en magasin physique : pochette pour Chromebook, équipement de volleyball, cadenas à combinaison.",
+    strong: ["Pochette protectrice Chromebook","Espadrilles et genouillères de volleyball","Cuissards de sport","Cadenas à combinaison"] }
+];
+
+// ============================================================
+// État en mémoire
+// ============================================================
+let itemsByCle = {};       // cle -> {texte, prix_min, prix_max, meilleur_magasin, note}
+let categoriesMap = {};    // categorie -> [cle,...] (ordonné)
+let kids = [];             // [{id, nom, ordre}]
+let currentKidId = null;
+let checkedState = {};     // cle -> bool (pour l'enfant sélectionné)
+let refreshTimer = null;
+
+function showError(msg){
+  const box = document.getElementById('errorBox');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+function clearError(){
+  document.getElementById('errorBox').style.display = 'none';
+}
+
+// ============================================================
+// Chargement des données
+// ============================================================
+async function loadPriceReference(){
+  // Catalogue global des articles + prix (réutilisé si le même article
+  // apparaît dans la liste de plusieurs enfants)
+  const items = await sb('materiel_scolaire_items?select=cle,texte,prix_min,prix_max,meilleur_magasin,note');
+  itemsByCle = {};
+  (items || []).forEach(it => { itemsByCle[it.cle] = it; });
+}
+
+let categoryOrderForKid = []; // ordre d'apparition des catégories pour l'enfant sélectionné
+
+async function loadKidItems(kidId){
+  categoriesMap = {};
+  categoryOrderForKid = [];
+  if(!kidId) return;
+  const rows = await sb(`materiel_scolaire_enfant_items?enfant_id=eq.${kidId}&select=categorie,item_cle,ordre&order=ordre.asc`);
+  (rows || []).forEach(row => {
+    if(!categoriesMap[row.categorie]){
+      categoriesMap[row.categorie] = [];
+      categoryOrderForKid.push(row.categorie);
+    }
+    categoriesMap[row.categorie].push(row.item_cle);
+  });
+}
+
+async function loadKids(){
+  kids = await sb('materiel_scolaire_enfants?select=id,nom,ordre&order=ordre.asc,created_at.asc') || [];
+}
+
+async function loadCheckedForKid(kidId){
+  if(!kidId){ checkedState = {}; return; }
+  const rows = await sb(`materiel_scolaire_coches?enfant_id=eq.${kidId}&select=item_cle,coche`);
+  checkedState = {};
+  (rows || []).forEach(r => { checkedState[r.item_cle] = !!r.coche; });
+}
+
+// ============================================================
+// Rendu — sélecteur d'enfants
+// ============================================================
+function renderKidsRow(){
+  const row = document.getElementById('kidsRow');
+  row.innerHTML = '';
+  kids.forEach(k => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'kid-chip' + (k.id === currentKidId ? ' active' : '');
+    chip.textContent = k.nom;
+    chip.addEventListener('click', () => selectKid(k.id));
+    row.appendChild(chip);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'kid-add';
+  addBtn.textContent = '+ Ajouter un enfant';
+  addBtn.addEventListener('click', addKid);
+  row.appendChild(addBtn);
+}
+
+async function addKid(){
+  const nom = prompt("Prénom de l'enfant :");
+  if(!nom || !nom.trim()) return;
+  try{
+    const created = await sb('materiel_scolaire_enfants', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: JSON.stringify([{ nom: nom.trim(), ordre: kids.length }])
+    });
+    await loadKids();
+    renderKidsRow();
+    if(created && created[0]) await selectKid(created[0].id);
+  }catch(e){
+    showError("Impossible d'ajouter l'enfant : " + e.message);
+  }
+}
+
+async function selectKid(kidId){
+  currentKidId = kidId;
+  try{ localStorage_safeSet('materiel-scolaire-kid', kidId); }catch(e){}
+  renderKidsRow();
+  await loadKidItems(kidId);
+  await loadCheckedForKid(kidId);
+  renderCategories();
+  renderAll();
+  applyCheckedStateToDOM();
+}
+
+// petite aide non-bloquante pour retenir localement (sur cet appareil) quel enfant est sélectionné
+function localStorage_safeSet(key, val){
+  try{ window.__lastKid = val; }catch(e){}
+}
+
+// ============================================================
+// Rendu — catégories / tous / magasins
+// ============================================================
+function priceButtonHTML(cle, parentId){
+  const p = itemsByCle[cle];
+  if(!p || (p.prix_min == null && p.prix_max == null && !p.meilleur_magasin)) return '';
+  return `<button type="button" class="info-btn" data-pop="pop-${parentId}" aria-label="Voir le prix estimé">i</button>`;
+}
+function pricePopHTML(cle, parentId){
+  const p = itemsByCle[cle];
+  if(!p || (p.prix_min == null && p.prix_max == null && !p.meilleur_magasin)) return '';
+  return `<div class="price-pop" id="pop-${parentId}">
+      ${p.meilleur_magasin ? `<span class="best">Moins cher probablement : ${p.meilleur_magasin}</span><br>` : ''}
+      ${(p.prix_min!=null && p.prix_max!=null) ? `<span class="range">Prix estimé : ${p.prix_min} $ – ${p.prix_max} $</span>` : ''}
+      ${p.note ? `<span class="caveat">${p.note}</span>` : ''}
+      <span class="caveat">Estimation basée sur les prix réguliers en ligne — à confirmer au moment de l'achat.</span>
+    </div>`;
+}
+
+function renderCategories(){
+  const container = document.getElementById('view-categories');
+  container.innerHTML = '';
+
+  if(!currentKidId){
+    container.innerHTML = `<div class="none-note" style="padding:20px 0;">Choisis ou ajoute un enfant en haut de la page pour voir son matériel.</div>`;
+    return;
+  }
+  if(categoryOrderForKid.length === 0){
+    container.innerHTML = `<div class="none-note" style="padding:20px 0;">Aucun matériel n'a encore été ajouté pour cet enfant. Envoie la liste de l'école et elle sera ajoutée ici.</div>`;
+    return;
+  }
+
+  categoryOrderForKid.forEach((catName, ci) => {
+    const cles = categoriesMap[catName] || [];
+    const section = document.createElement('section');
+    section.className = 'category';
+    const header = document.createElement('div');
+    header.className = 'cat-header';
+    header.innerHTML = `<span>${catName}</span><span class="cat-count">${cles.length} item${cles.length>1?'s':''}</span>`;
+    section.appendChild(header);
+
+    if(cles.length === 0){
+      const note = document.createElement('div');
+      note.className = 'none-note';
+      note.textContent = 'Aucun matériel supplémentaire requis';
+      section.appendChild(note);
+    } else {
+      const ul = document.createElement('ul');
+      ul.className = 'items';
+      cles.forEach((cle, ii) => {
+        const item = itemsByCle[cle];
+        if(!item) return;
+        const id = `cat-${ci}-${ii}`;
+        const li = document.createElement('li');
+        li.className = 'item';
+        li.innerHTML = `
+          <label class="item-label" for="${id}">
+            <input type="checkbox" class="check" id="${id}" data-cle="${encodeURIComponent(cle)}">
+            <span class="item-text">${item.texte}</span>
+            ${priceButtonHTML(cle, id)}
+          </label>
+          ${pricePopHTML(cle, id)}`;
+        ul.appendChild(li);
+      });
+      section.appendChild(ul);
+    }
+    container.appendChild(section);
+  });
+}
+
+function renderAll(){
+  const container = document.getElementById('view-all');
+  container.innerHTML = '';
+
+  if(!currentKidId || categoryOrderForKid.length === 0){
+    return; // le message d'état vide est déjà affiché dans l'onglet "Par catégorie"
+  }
+
+  const clesForKid = new Set();
+  Object.values(categoriesMap).forEach(list => list.forEach(cle => clesForKid.add(cle)));
+  const allItems = Array.from(clesForKid)
+    .map(cle => itemsByCle[cle])
+    .filter(Boolean)
+    .sort((a,b) => a.texte.localeCompare(b.texte, 'fr', {sensitivity:'base'}));
+
+  const section = document.createElement('section');
+  section.className = 'category';
+  const header = document.createElement('div');
+  header.className = 'cat-header';
+  header.innerHTML = `<span>Tous les articles</span><span class="cat-count">${allItems.length} item${allItems.length>1?'s':''}</span>`;
+  section.appendChild(header);
+
+  const ul = document.createElement('ul');
+  ul.className = 'items';
+  allItems.forEach((item, ii) => {
+    const id = `all-${ii}`;
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.innerHTML = `
+      <label class="item-label" for="${id}">
+        <input type="checkbox" class="check" id="${id}" data-cle="${encodeURIComponent(item.cle)}">
+        <span class="item-text">${item.texte}</span>
+        ${priceButtonHTML(item.cle, id)}
+      </label>
+      ${pricePopHTML(item.cle, id)}`;
+    ul.appendChild(li);
+  });
+  section.appendChild(ul);
+  container.appendChild(section);
+}
+
+function renderStores(){
+  const container = document.getElementById('view-stores');
+  container.innerHTML = '';
+  const disclaimer = document.createElement('div');
+  disclaimer.className = 'disclaimer';
+  disclaimer.innerHTML = `<strong>À propos de ces prix :</strong> les montants indiqués sont des estimations basées sur les prix réguliers observés en ligne, pas des prix en temps réel. Vérifie toujours le prix affiché au moment de l'achat.`;
+  container.appendChild(disclaimer);
+
+  STORES.forEach(store => {
+    const card = document.createElement('section');
+    card.className = 'store-card';
+    const head = document.createElement('div');
+    head.className = 'store-head';
+    head.innerHTML = `<span>${store.name}</span><span class="store-tag">${store.tag}</span>`;
+    card.appendChild(head);
+    const body = document.createElement('div');
+    body.className = 'store-body';
+    body.innerHTML = `<p>${store.blurb}</p><ul>${store.strong.map(s => `<li>${s}</li>`).join('')}</ul>`;
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+function applyCheckedStateToDOM(){
+  document.querySelectorAll('input.check').forEach(input => {
+    const cle = decodeURIComponent(input.dataset.cle);
+    const isChecked = !!checkedState[cle];
+    input.checked = isChecked;
+    const span = input.closest('label').querySelector('.item-text');
+    span.classList.toggle('checked', isChecked);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const clesForKid = new Set();
+  Object.values(categoriesMap).forEach(list => list.forEach(cle => clesForKid.add(cle)));
+  const total = clesForKid.size;
+  const doneCount = Array.from(clesForKid).filter(cle => checkedState[cle]).length;
+  const pct = total ? Math.round((doneCount/total)*100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${doneCount} / ${total}`;
+}
+
+async function onCheckboxChange(e){
+  if(!e.target.classList.contains('check')) return;
+  if(!currentKidId){
+    alert("Choisis d'abord un enfant (ou ajoutes-en un) en haut de la page.");
+    e.target.checked = false;
+    return;
+  }
+  const cle = decodeURIComponent(e.target.dataset.cle);
+  const val = e.target.checked;
+  checkedState[cle] = val;
+  applyCheckedStateToDOM();
+  try{
+    await sb(`materiel_scolaire_coches?on_conflict=enfant_id,item_cle`, {
+      method: 'POST',
+      headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([{ enfant_id: currentKidId, item_cle: cle, coche: val, updated_at: new Date().toISOString() }])
+    });
+  }catch(err){
+    showError("La sauvegarde a échoué (connexion ?). La case reste cochée localement, réessaie plus tard.");
+  }
+}
+
+function setupPriceToggles(){
+  document.body.addEventListener('click', (e) => {
+    const btn = e.target.closest('.info-btn');
+    if(!btn) return;
+    const pop = document.getElementById(btn.dataset.pop);
+    if(!pop) return;
+    const wasOpen = pop.classList.contains('open');
+    document.querySelectorAll('.price-pop.open').forEach(p => p.classList.remove('open'));
+    if(!wasOpen) pop.classList.add('open');
+  });
+}
+
+function setupTabs(){
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tab.dataset.view).classList.add('active');
+    });
+  });
+}
+
+function setupReset(){
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    if(!currentKidId){ alert("Choisis d'abord un enfant."); return; }
+    if(!confirm("Tout décocher pour cet enfant ?")) return;
+    const clesForKid = new Set();
+    Object.values(categoriesMap).forEach(list => list.forEach(cle => clesForKid.add(cle)));
+    clesForKid.forEach(cle => { checkedState[cle] = false; });
+    applyCheckedStateToDOM();
+    try{
+      const rows = Array.from(clesForKid).map(cle => ({ enfant_id: currentKidId, item_cle: cle, coche: false, updated_at: new Date().toISOString() }));
+      await sb(`materiel_scolaire_coches?on_conflict=enfant_id,item_cle`, {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(rows)
+      });
+    }catch(err){
+      showError("La réinitialisation n'a pas pu être sauvegardée (connexion ?).");
+    }
+  });
+}
+
+// Rafraîchissement périodique pour refléter les changements des autres utilisateurs
+function startAutoRefresh(){
+  if(refreshTimer) clearInterval(refreshTimer);
+  const refresh = async () => {
+    if(document.hidden || !currentKidId) return;
+    try{
+      await loadPriceReference();
+      await loadKidItems(currentKidId);
+      await loadCheckedForKid(currentKidId);
+      renderCategories();
+      renderAll();
+      applyCheckedStateToDOM();
+    }catch(e){ /* silencieux — on retentera au prochain cycle */ }
+  };
+  refreshTimer = setInterval(refresh, 15000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });
+}
+
+async function init(){
+  try{
+    await Promise.all([loadPriceReference(), loadKids()]);
+    renderStores();
+    renderKidsRow();
+
+    if(kids.length > 0){
+      const preferred = window.__lastKid && kids.find(k => k.id === window.__lastKid);
+      await selectKid(preferred ? preferred.id : kids[0].id);
+    } else {
+      renderCategories();
+      renderAll();
+    }
+    document.getElementById('loading').style.display = 'none';
+    clearError();
+  }catch(e){
+    document.getElementById('loading').style.display = 'none';
+    showError("Impossible de charger les données depuis Supabase : " + e.message);
+    return;
+  }
+
+  document.body.addEventListener('change', onCheckboxChange);
+  setupTabs();
+  setupReset();
+  setupPriceToggles();
+  startAutoRefresh();
+}
+
+init();
+</script>
+</body>
+</html>
